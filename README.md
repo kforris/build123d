@@ -25,28 +25,28 @@
 [Issues](https://github.com/gumyr/build123d/issues ) |
 [Contributing](#contributing)
 
-build123d is a Python-based, parametric [boundary representation (BREP)][BREP] modeling framework for 2D and 3D CAD. Built on the [Open Cascade] geometric kernel, it provides a clean, fully Pythonic interface for creating precise models suitable for 3D printing, CNC machining, laser cutting, and other manufacturing processes.
+Use Python to draw a profile, turn it into a solid and export the part for printing or machining. build123d uses the [Open Cascade] geometry kernel for parametric [boundary representation (BREP)][BREP] models.
+
+This is the `dev` branch of a fork of [build123d/build123d](https://github.com/build123d/build123d). The examples below build on one another. Start with [Installation](#installation) if you need the published package.
 
 <div align="left">
-    <img style="height:200px" alt="bracket" src="https://github.com/gumyr/build123d/raw/dev/docs/assets/examples/toy_truck.png">
+    <img style="height:200px" alt="Toy truck" src="https://github.com/gumyr/build123d/raw/dev/docs/assets/examples/toy_truck.png">
     <img style="height:200px" alt="key cap" src="https://github.com/gumyr/build123d/raw/dev/docs/assets/examples/key_cap.png">
     <img style="height:200px" alt="hangar" src="https://github.com/gumyr/build123d/raw/dev/docs/assets/ttt/ttt-23-02-02-sm_hanger_object.png">
 </div>
 
 ## Features
 
-Designed for modern, maintainable CAD-as-code, build123d combines clear architecture with expressive, algebraic modeling. It offers:
-- Minimal or no internal state depending on mode,
-- Explicit 1D, 2D, and 3D geometry classes with well-defined operations,
-- Extensibility through subclassing and functional composition—no monkey patching,
-- Standards-compliant code (PEP 8, mypy, pylint) with rich pylance type hints,
-- Deep Python integration—selectors as lists, locations as iterables, and natural conversions (`Solid(shell)`, `tuple(Vector)`),
-- Operator-driven modeling (`obj += sub_obj`, `Plane.XZ * Pos(X=5) * Rectangle(1, 1)`) for algebraic, readable, and composable design logic,
-- Export formats to popular CAD tools such as [FreeCAD] and SolidWorks.
+- Model with operators or use a builder to track the current part.
+- Select edges, faces and solids as Python objects. Selectors return lists and locations are iterable.
+- Position a sketch with `Plane.XZ * Pos(X=5) * Rectangle(1, 1)` or combine parts with `obj += sub_obj`.
+- Convert between types with `Solid(shell)` and `tuple(Vector)`. Extend classes through subclassing or combine functions.
+- Use type hints for editor completion and static checks.
+- Exchange models with CAD tools such as [FreeCAD] and SolidWorks.
 
 ## Usage
 
-Although wildcard imports are generally bad practice, build123d scripts are usually self contained and importing the large number of objects and methods into the namespace is common:
+Run these snippets in order in the same Python session. They import the modeling names together so you can follow the geometry from the first line to the finished part.
 
 ```py
 from build123d import *
@@ -54,13 +54,13 @@ from build123d import *
 
 ### Constructing a 1D Shape
 
-Edges, Wires (multiple connected Edges), and Curves (a Compound of Edges and Wires) are the 1D Shapes available in build123d. A single Edge can be created from a Line object with two vector-like positions:
+Start with a straight edge between two points. A wire joins connected edges. A curve can contain both edges and wires.
 
 ```py
 line = Line((0, -3), (6, -3))
 ```
 
-Additional Edges and Wires may be added to (or subtracted from) the initial line. These objects can reference coordinates along another line through the position (`@`) and tangent (`%`) operators to specify input Vectors:
+Add a semicircle and a second straight segment. The position operator (`@`) gives the point at the end of the current path when its argument is 1. The tangent operator (`%`) gives the direction there.
 
 ```py
 line += JernArc(line @ 1, line % 1, radius=3, arc_size=180)
